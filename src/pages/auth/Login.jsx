@@ -6,7 +6,7 @@ import {
   Disclaimer,
   LegalAgreementStatement,
   CountryFlag,
-  AdCampaign,
+  ConsentBasedDeviceSwitchingDrawer,
 } from "@/components";
 import { ROUTES } from "@/utils";
 import { isDevMode } from "@/api";
@@ -21,14 +21,12 @@ const LOGIN_MESSAGES = {
     "You've requested OTPs a few times. Please wait a little before trying again.",
   otpSendFailed:
     "We couldn't send the OTP right now. Please try again in a moment.",
-  alreadyLoggedIn:
-    "You're already signed in on another device. Please log out there, then try again.",
   generic:
     "Something didn't go through. Please try again in a moment.",
 };
 
 const Login = () => {
-  const { initiateLogin, initiateOnboarding } = useAuth();
+  const { initiateLogin, initiateOnboarding, consentBasedDeviceSwitching } = useAuth();
   const { showToast } = useToast();
   const { track } = useAnalytics();
   const inputRef = useRef(null);
@@ -36,6 +34,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
   const [isMdViewport, setIsMdViewport] = useState(false);
+  const [showDeviceSwitchingDrawer, setShowDeviceSwitchingDrawer] = useState(false);
   const {
     serverGeo: selectedCountry, // Server geography is the source of truth for country selection to ensure correct phone code and validation rules. So, if there is a mismatch between client and server geographies, we will show a disclaimer message to user but we will still rely on server geography for phone number validation and formatting in the backend.
     isMismatch,
@@ -58,13 +57,14 @@ const Login = () => {
     return () => mediaQuery.removeEventListener("change", updateViewport);
   }, []);
   const navigate = useNavigate();
-  const handleOtpSuccess = (fullPhone, displayPhone, flow, resendTimerData) => {
+  const handleOtpSuccess = (fullPhone, displayPhone, flow, resendTimerData, consentedForSessionSwitch=false) => {
     navigate(ROUTES.VERIFY, {
       state: {
         phone: fullPhone,
         displayPhone,
         flow,
         resendTimerData,
+        consentedForSessionSwitch
       },
     });
   };
@@ -181,7 +181,7 @@ const Login = () => {
         return;
       } else if (status === 429) {
         showToast(LOGIN_MESSAGES.rateLimited, "error");
-      } else if (status === 400) {
+      } else if ([400,409].includes(status) ) {
         if (error_code === "OTP_ALREADY_SENT") {
           track(ANALYTICS_EVENTS.OTP_REQUESTED, {
             flow: "login",
@@ -192,13 +192,7 @@ const Login = () => {
           return;
         }
         if (error_code === "ALREADY_LOGGED_IN") {
-          // In the future, we could enhance this flow by showing a modal with seeking consent from user to continue on this device with the new login which would invalidate the old session. For now, we will just show a toast message.
-          // We will not support login from multiple devices, as we are a ride-hailing app and it's safer to assume that a user should only be logged in from one device at a time to prevent misuse and ensure security.
-          // Refer backlogs.md for the future Consent-Based Device Switching flow todo
-          showToast(
-            LOGIN_MESSAGES.alreadyLoggedIn,
-            "error",
-          );
+          setShowDeviceSwitchingDrawer(true);
           return;
         }
         showToast(LOGIN_MESSAGES.invalidPhone, "error");
@@ -223,9 +217,70 @@ const Login = () => {
       setShake(false);
     }
   };
+  const handleConsentBasedDeviceSwitching = async () => {
+    try {
+      track(ANALYTICS_EVENTS.CONSENT_BASED_DEVICE_SWITCHING_INITIATED, {
+        country_code: selectedCountry?.country_code,
+      });
+      // Sanitize and validate phone number before sending to API
+      const sanitizedPhone = sanitizePhoneNumber(phone, selectedCountry.phone_code);
+      if (!sanitizedPhone || !isPhoneNumberValid(sanitizedPhone)) {
+        showToast(LOGIN_MESSAGES.invalidPhone, "error");
+        return;
+      }
+      //Attach country code to the sanitized local phone number to get the full international format before sending to API.
+      const fullPhone = `${selectedCountry.phone_code}${sanitizedPhone}`;
+      const response = await consentBasedDeviceSwitching.mutateAsync({
+        phone_number: fullPhone,
+        consent: true,
+      });
+
+      track(ANALYTICS_EVENTS.CONSENT_BASED_DEVICE_SWITCHING_SUCCEEDED, {
+        country_code: selectedCountry?.country_code,
+      });
+
+      const resendTimerData = {
+        resend_after: response.data?.resend_interval_seconds || 60,
+        last_sent_time: response.data?.last_sent_at || new Date().toISOString(),
+      };
+      handleOtpSuccess(fullPhone, phone, "login", resendTimerData, true);
+
+    } catch (error) {
+      // If error code is OTP_ALREADY_SENT, we can still proceed to the OTP verification page as the user has already requested an OTP. We will just show a toast message informing them that an OTP has already been sent.
+      const error_code = error?.response?.data?.error_code || null;
+      if (error_code === "OTP_ALREADY_SENT") {
+        track(ANALYTICS_EVENTS.CONSENT_BASED_DEVICE_SWITCHING_SUCCEEDED, {
+          country_code: selectedCountry?.country_code,
+          already_sent: true,
+        });
+        const fullPhone = `${selectedCountry.phone_code}${sanitizePhoneNumber(phone, selectedCountry.phone_code)}`;
+        const resendTimerData = {
+        resend_after:  60,
+        last_sent_time: new Date().toISOString(),
+      };
+        showToast("An OTP has already been sent to your phone. Please check your messages.", "info");
+        handleOtpSuccess(fullPhone, phone, "login", resendTimerData, true);
+        return;
+      }
+      track(ANALYTICS_EVENTS.CONSENT_BASED_DEVICE_SWITCHING_FAILED, {
+        country_code: selectedCountry?.country_code,
+      });
+      showToast("We couldn’t switch devices at the moment. Please try again.", "error");
+      console.error("Error occurred while switching devices:", error);
+    }
+    finally {
+      setShowDeviceSwitchingDrawer(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 px-2 py-4">
+      <ConsentBasedDeviceSwitchingDrawer
+        isOpen={showDeviceSwitchingDrawer}
+        onClose={() => setShowDeviceSwitchingDrawer(false)}
+        onConsent={handleConsentBasedDeviceSwitching}
+        isPending={consentBasedDeviceSwitching.isPending}
+      />
        
       <div className="w-full max-w-lg p-12 bg-white rounded-3xl shadow-lg border border-gray-100">
         <div className="mb-8 text-center flex flex-col items-center">

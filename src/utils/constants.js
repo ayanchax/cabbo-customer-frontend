@@ -22,6 +22,7 @@ export const ENDPOINTS = {
         INITIATE_LOGIN: `${API_VERSION}/auth/login/initiate`,
         LOGIN_WITH_OTP: `${API_VERSION}/auth/login`,
         RESEND_OTP: `${API_VERSION}/auth/resend-otp`,
+        CONSENT_BASED_DEVICE_SWITCHING: `${API_VERSION}/auth/login/switch`,
     },
     GEOGRAPHY: {
         SERVER: `${API_VERSION}/geography/`,
