@@ -14,3 +14,4 @@ export {useLogoutCustomer} from "./useLogoutCustomer";
 export {useUpdateCustomerName} from "./useCustomerNameUpdate";
 export {useUpdateCustomerEmail} from "./useCustomerEmailUpdate";
 export {useReinitiateCustomerEmailVerification} from "./useReinitiateCustomerEmailVerification";
+export {useConsentBasedDeviceSwitchingMutation} from "./useConsentBasedDeviceSwitching";

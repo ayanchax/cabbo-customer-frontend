@@ -1,4 +1,3 @@
-import { LOCAL_STORAGE_KEYS } from "@/utils";
 import {
     useInitiateLoginMutation,
     useInitiateOnboardingMutation,
@@ -6,6 +5,7 @@ import {
     useVerifyLoginOtpMutation,
     useVerifyOnboardingOtpMutation,
     useOnboardingMutation,
+    useConsentBasedDeviceSwitchingMutation
 } from "./mutation";
 const useAuth = () => {
     const initiateLoginMutation = useInitiateLoginMutation();
@@ -14,9 +14,9 @@ const useAuth = () => {
     const verifyLoginOtpMutation = useVerifyLoginOtpMutation();
     const verifyOnboardingOtpMutation = useVerifyOnboardingOtpMutation();
     const onboardingAndLoginMutation = useOnboardingMutation();
-    
+    const consentBasedDeviceSwitchingMutation = useConsentBasedDeviceSwitchingMutation();
 
-    return { initiateLogin: initiateLoginMutation, initiateOnboarding: initiateOnboardingMutation, resendOtp: resendOtpMutation, verifyLogin: verifyLoginOtpMutation, verifyOnboarding: verifyOnboardingOtpMutation, onboardAndLogin: onboardingAndLoginMutation };
+    return { initiateLogin: initiateLoginMutation, initiateOnboarding: initiateOnboardingMutation, resendOtp: resendOtpMutation, verifyLogin: verifyLoginOtpMutation, verifyOnboarding: verifyOnboardingOtpMutation, onboardAndLogin: onboardingAndLoginMutation, consentBasedDeviceSwitching: consentBasedDeviceSwitchingMutation };
 }
 
 export { useAuth }

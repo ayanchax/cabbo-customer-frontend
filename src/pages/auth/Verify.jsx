@@ -25,6 +25,7 @@ const Verify = () => {
       resend_after: 60,
       last_sent_time: new Date().toISOString(),
     },
+    consentedForSessionSwitch=false
   } = state || {};
 
   
@@ -124,6 +125,7 @@ const Verify = () => {
         await verifyLogin.mutateAsync({
           phone_number: phone,
           otp: otpValue,
+          switch_session:consentedForSessionSwitch
         });
         track(ANALYTICS_EVENTS.OTP_VERIFIED, {
           flow: "login",

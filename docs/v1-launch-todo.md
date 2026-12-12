@@ -183,7 +183,7 @@ Recommended order:
 - [x] Allow OTP login recovery when the browser has lost its local token but the backend still has a stale active bearer token.
   - Backend clears the stale stored token only when the client cannot present the matching active token.
   - Matching active client/server tokens still return `ALREADY_LOGGED_IN` to preserve the single-session rule.
-  - Full consent-based device switching remains deferred in [backlogs.md](./backlogs.md).
+  - Consent-based switching is implemented; see [consent-based-device-switching.md](./consent-based-device-switching.md).
 - [x] Replace navigation history when returning to login.
 - [x] Render backend-provided legal/support links from `/legal/pages`.
 - [x] Render backend-provided legal Markdown pages by slug with version and effective date.

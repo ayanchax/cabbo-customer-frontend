@@ -39,3 +39,4 @@ export { LegalAgreementStatement } from "./LegalAgreementStatement";
 export {BrandFeatureHighlights} from "./BrandFeatureHighlights"
 export { MobileBrandSignature } from "./MobileBrandSignature";
 export { CompanyInfo } from "./CompanyInfo";
+export {  ConsentBasedDeviceSwitchingDrawer } from "./ConsentBasedDeviceSwitchingDrawer";
