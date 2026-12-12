@@ -9,6 +9,9 @@ export const ANALYTICS_EVENTS = {
   OTP_VERIFIED: "otp_verified",
   OTP_VERIFICATION_FAILED: "otp_verification_failed",
   LOGOUT_CONFIRMED: "logout_confirmed",
+  CONSENT_BASED_DEVICE_SWITCHING_INITIATED: "consent_based_device_switching_initiated",
+  CONSENT_BASED_DEVICE_SWITCHING_SUCCEEDED: "consent_based_device_switching_succeeded",
+  CONSENT_BASED_DEVICE_SWITCHING_FAILED: "consent_based_device_switching_failed",
 
   HOME_SEARCH_SUBMITTED: "home_search_submitted",
   HOME_SEARCH_FAILED: "home_search_failed",

@@ -24,3 +24,7 @@ export const resendOtp = (payload) => {
 export const onboardAndLogin = (payload) => {
   return api.post(ENDPOINTS.AUTH.ONBOARD_AND_LOGIN, payload);
 }
+
+export const consentBasedDeviceSwitching = (payload) => {
+  return api.post(ENDPOINTS.AUTH.CONSENT_BASED_DEVICE_SWITCHING, payload);
+}

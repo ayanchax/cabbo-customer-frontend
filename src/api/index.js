@@ -1,5 +1,5 @@
 export {api, isDevMode} from "./client";
-export {initiateLogin, loginWithOtp, initiateOnboarding, resendOtp, verifyOnboardingOtp, onboardAndLogin} from "./auth";
+export {initiateLogin, loginWithOtp, initiateOnboarding, resendOtp, verifyOnboardingOtp, onboardAndLogin, consentBasedDeviceSwitching} from "./auth";
 export {fetchServerGeography, fetchClientGeography} from "./geography";
 export {reverseGeocode, searchLocations, getLocationByPlaceId} from "./location";
 export {isLoggedIn, getProfile, logoutCustomer, updateCustomerName, updateCustomerEmail, reinitiateCustomerEmailVerification, uploadProfilePicture, removeProfilePicture, verifyCustomerEmail} from "./customer";
